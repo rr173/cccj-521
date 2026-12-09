@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "settlement"
+version = "1.0.0"
+description = "Online-switchable, retriable settlement notifications for one-shot RQ jobs"
+requires-python = ">=3.11"
+dependencies = [
+    "redis>=5.0,<6",
+    "rq==3.0.1",
+]
+
+[project.optional-dependencies]
+test = [
+    "pytest>=8",
+    "fakeredis[lua]>=2.20",
+    "lupa>=2",
+]
+
+[tool.setuptools.packages.find]
+include = ["settle*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

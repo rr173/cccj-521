@@ -1,0 +1,109 @@
+# Settlement notification cutover — full topology.
+# Two fully independent Redis servers (no shared data), a producer and two
+# workers per source, a control API, and two durable receivers (old/new).
+x-producer-env: &producer-env
+  ROLE: producer
+  SETTLE_REDIS_URLS: redis://redis-a:6379/0,redis://redis-b:6379/0
+  QUEUE_NAME: default
+  PRODUCER_INTERVAL: "1.0"
+  INITIAL_RECEIVER_ID: old-rx
+  INITIAL_RECEIVER_URL: http://receiver-old:9000
+
+x-worker-env: &worker-env
+  ROLE: worker
+  SETTLE_REDIS_URLS: redis://redis-a:6379/0,redis://redis-b:6379/0
+  QUEUE_NAME: default
+  PUMP_POLL_INTERVAL: "0.3"
+  RECONCILE_INTERVAL: "1.0"
+  DELIVERY_LEASE_SECONDS: "30"
+
+services:
+  redis-a:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "no", "--save", ""]
+    ports: ["6379:6379"]
+
+  redis-b:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "no", "--save", ""]
+    ports: ["6380:6379"]
+
+  receiver-old:
+    build: .
+    environment:
+      ROLE: receiver
+      RECEIVER_ID: old-rx
+      RECEIVER_PORT: "9000"
+      RECEIVER_DB: /data/old-rx.sqlite
+    volumes: ["receiver-data:/data"]
+    ports: ["9101:9000"]
+
+  receiver-new:
+    build: .
+    environment:
+      ROLE: receiver
+      RECEIVER_ID: new-rx
+      RECEIVER_PORT: "9000"
+      RECEIVER_DB: /data/new-rx.sqlite
+    volumes: ["receiver-data:/data"]
+    ports: ["9102:9000"]
+
+  control-api:
+    build: .
+    environment:
+      ROLE: api
+      API_PORT: "8080"
+      SETTLE_REDIS_URLS: redis://redis-a:6379/0,redis://redis-b:6379/0
+      INITIAL_RECEIVER_ID: old-rx
+      INITIAL_RECEIVER_URL: http://receiver-old:9000
+    ports: ["8080:8080"]
+    depends_on: [redis-a, redis-b, receiver-old, receiver-new]
+
+  producer-a:
+    build: .
+    environment:
+      <<: *producer-env
+      STATION: A
+    depends_on: [redis-a]
+
+  producer-b:
+    build: .
+    environment:
+      <<: *producer-env
+      STATION: B
+    depends_on: [redis-b]
+
+  worker-a1:
+    build: .
+    environment:
+      <<: *worker-env
+      STATION: A
+      WORKER_NAME: worker-A1
+    depends_on: [redis-a]
+
+  worker-a2:
+    build: .
+    environment:
+      <<: *worker-env
+      STATION: A
+      WORKER_NAME: worker-A2
+    depends_on: [redis-a]
+
+  worker-b1:
+    build: .
+    environment:
+      <<: *worker-env
+      STATION: B
+      WORKER_NAME: worker-B1
+    depends_on: [redis-b]
+
+  worker-b2:
+    build: .
+    environment:
+      <<: *worker-env
+      STATION: B
+      WORKER_NAME: worker-B2
+    depends_on: [redis-b]
+
+volumes:
+  receiver-data:
