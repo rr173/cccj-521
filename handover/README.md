@@ -74,6 +74,8 @@ python scripts/e2e_resilience.py
 | `GET`  | `/families/<fid>/jobs/<key>` | 查询单个逻辑任务 |
 | `POST` | `/families/<fid>/handover` | 显式接续 `{target: "B"}` |
 | `POST` | `/families/<fid>/cancel` | 取消任务 `{job_key}` |
+| `GET`  | `/families/<fid>/jobs/<key>/timeout` | 查看本次执行的超时截止时刻与剩余秒数（可带 `?execution_id=`） |
+| `POST` | `/families/<fid>/jobs/<key>/timeout` | 在线调整**这一次执行**的时限：`{timeout}`（距执行开始的总秒数，延长/缩短同口径）、`{extend_by}` 或 `{deadline}`，可选 `{execution_id}`；执行已成功/失败/超时时返回 `409 adjustment_ineffective` |
 | `GET`  | `/directory?station=` | 该库族目录 |
 
 任务规格：`{key, kind: prep|review|pack, depends_on[], allow_dependency_failure, scheduled_at, payload}`。

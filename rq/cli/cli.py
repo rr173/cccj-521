@@ -2,7 +2,9 @@
 RQ command line tool
 """
 
+import json
 import sys
+from datetime import datetime, timezone
 
 import click
 from redis.exceptions import ConnectionError
@@ -26,6 +28,11 @@ from rq.logutils import blue
 from rq.registry import FailedJobRegistry, clean_registries
 from rq.suspension import resume as connection_resume
 from rq.suspension import suspend as connection_suspend
+from rq.timeout_control import (
+    UNSET,
+    ExecutionTimeoutNotActive,
+    TimeoutControlAckTimeout,
+)
 from rq.utils import get_call_string
 from rq.worker_registration import clean_worker_registry
 
@@ -166,6 +173,123 @@ def resume(cli_config, **options):
     """Resumes processing of queues, that were suspended with `rq suspend`"""
     connection_resume(cli_config.connection)
     click.echo('Resuming workers.')
+
+
+def _parse_deadline(value: str) -> float:
+    """Parse an --deadline value as epoch seconds or ISO-8601."""
+    try:
+        return float(value)
+    except ValueError:
+        pass
+    parsed = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.timestamp()
+
+
+def _format_timeout_status(data: dict) -> str:
+    deadline_line = (
+        f"deadline:      {data['deadline']:.3f} (epoch)"
+        if data.get('deadline') is not None
+        else 'deadline:      never'
+    )
+    remaining_line = (
+        f"remaining:     {data['remaining']}s"
+        if data.get('remaining') is not None
+        else 'remaining:     n/a'
+    )
+    lines = [
+        f"job_id:        {data['job_id']}",
+        f"execution_id:  {data.get('execution_id')}",
+        f"state:         {data['state']}",
+        f"started_at:    {data['started_at']:.3f} (epoch)",
+        f"timeout:       {data['timeout']}s from start",
+        deadline_line,
+        remaining_line,
+        f"revision:      {data['revision']}",
+        f"worker_pid:    {data.get('pid')}",
+    ]
+    return '\n'.join(lines)
+
+
+@main.command(name='timeout')
+@click.argument('job_id')
+@click.option(
+    '--execution-id', '-e', default=None,
+    help="Target one explicit execution; defaults to the job's current execution.",
+)
+@click.option(
+    '--timeout',
+    'new_timeout',
+    type=float,
+    default=None,
+    help="New total time limit in seconds measured from this execution's start. Extends or shortens.",
+)
+@click.option(
+    '--extend', 'extend_by', type=float, default=None,
+    help='Add this many seconds to the current total limit (negative shortens).',
+)
+@click.option('--deadline', type=str, default=None, help='Absolute new deadline: epoch seconds or ISO-8601.')
+@click.option('--wait', type=float, default=15.0, help="Seconds to wait for the worker's acknowledgement.")
+@click.option('--json', 'as_json', is_flag=True, default=False, help='Print the raw JSON acknowledgement.')
+@pass_cli_config
+def timeout(cli_config, job_id, execution_id, new_timeout, extend_by, deadline, wait, as_json, serializer, **options):
+    """Inspect or change one running execution's timeout without stopping it.
+
+    With no adjustment option, prints when the execution will time out
+    (deadline and remaining seconds).
+
+    Use ``--timeout N`` to set the new total limit measured from the
+    execution's start (the same value extends or shortens). Use
+    ``--extend N`` to move the current deadline by N seconds.
+    """
+    from rq import timeout_control as tc
+
+    connection = cli_config.connection
+    adjusting = new_timeout is not None or extend_by is not None or deadline is not None
+
+    try:
+        if not adjusting:
+            status = tc.get_execution_timeout_status(
+                connection, job_id, execution_id, wait_for_status=wait
+            )
+            data = status.as_dict()
+            if as_json:
+                click.echo(json.dumps(data, indent=2, default=str))
+            else:
+                click.echo(_format_timeout_status(data))
+            return
+
+        response = tc.adjust_execution_timeout(
+            connection,
+            job_id,
+            execution_id,
+            timeout=new_timeout if new_timeout is not None else UNSET,
+            extend_by=extend_by if extend_by is not None else UNSET,
+            deadline=_parse_deadline(deadline) if deadline is not None else UNSET,
+            wait=wait,
+        )
+        if as_json or response.get('status') != 'ok':
+            click.echo(json.dumps(response, indent=2, default=str))
+        else:
+            state = response.get('state', {})
+            click.secho(
+                f"Timeout adjusted for job {job_id} execution {state.get('execution_id')}: "
+                f"total {state.get('timeout')}s from start, deadline {state.get('deadline')} "
+                f"({state.get('remaining')}s remaining, revision {state.get('revision')})",
+                fg='green',
+            )
+        if response.get('status') != 'ok':
+            sys.exit(2)
+    except ExecutionTimeoutNotActive as exc:
+        click.secho(f'Cannot adjust timeout: {exc}', fg='red', err=True)
+        sys.exit(3)
+    except TimeoutControlAckTimeout as exc:
+        click.secho(f'No acknowledgement from worker: {exc}', fg='red', err=True)
+        sys.exit(4)
+    except (ValueError, TypeError) as exc:
+        click.secho(f'Invalid timeout specification: {exc}', fg='red', err=True)
+        sys.exit(2)
 
 
 @main.command()

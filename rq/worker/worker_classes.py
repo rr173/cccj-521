@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 
 from redis import SSLConnection
 
+from .. import timeout_control
 from ..callbacks import execute_stopped_callback
 from ..connections import get_connection_kwargs
 from ..defaults import DEFAULT_LOGGING_DATE_FORMAT, DEFAULT_LOGGING_FORMAT, DEFAULT_WORKER_TTL
@@ -98,7 +99,16 @@ class Worker(BaseWorker):
                 working_time = (now() - job.started_at).total_seconds()
 
                 # Kill the job from this side if something is really wrong (interpreter lock/etc).
-                if job.timeout != -1 and working_time > (job.timeout + 60):  # type: ignore
+                # The horse enforces the effective (possibly adjusted) deadline itself; this is
+                # the backstop that reaps a stuck horse, allowing a 60s grace past that deadline.
+                effective = timeout_control.get_effective_deadline(
+                    self.connection, job.id, execution.id
+                )
+                if effective is not None:
+                    should_kill = now().timestamp() > (effective[0] + 60)
+                else:
+                    should_kill = job.timeout != -1 and working_time > (job.timeout + 60)  # type: ignore
+                if should_kill:
                     self.heartbeat(self.job_monitoring_interval + 60)
                     self.kill_horse()
                     self.wait_for_horse()

@@ -28,7 +28,7 @@ if TYPE_CHECKING:
 
 import redis.exceptions
 
-from .. import worker_registration
+from .. import timeout_control, worker_registration
 from ..callbacks import execute_failure_callback, execute_success_callback
 from ..command import PUBSUB_CHANNEL_TEMPLATE, handle_command, parse_payload
 from ..defaults import (
@@ -99,6 +99,23 @@ def signal_name(signum):
 
 
 SHUTDOWN_SIGNAL: signal.Signals = signal.SIGTERM if not hasattr(signal, 'SIGKILL') else signal.SIGKILL
+
+
+def _penalty_accepts_timeout_controller(penalty_class: type) -> bool:
+    """Whether a death-penalty class accepts the ``timeout_controller`` kwarg.
+
+    RQ's own ``UnixSignalDeathPenalty`` does; third-party penalties with an
+    exact ``(timeout, exception)`` signature must not be passed an unknown
+    keyword, in which case live adjustment is reported as unsupported.
+    """
+    try:
+        signature = inspect.signature(penalty_class.__init__)
+    except (TypeError, ValueError):
+        return False
+    parameters = signature.parameters
+    if 'timeout_controller' in parameters:
+        return True
+    return any(p.kind == inspect.Parameter.VAR_KEYWORD for p in parameters.values())
 
 
 class DequeueStrategy(str, Enum):
@@ -217,6 +234,10 @@ class BaseWorker:
         self._horse_pid: int = 0
         self._stop_requested: bool = False
         self._stopped_job_id: str | None = None
+        # Live timeout control for the execution currently running in this
+        # process (the horse owns the controller; the parent only proxies).
+        self._timeout_controller: timeout_control.ExecutionTimeoutController | None = None
+        self._timeout_endpoint: timeout_control.TimeoutControlEndpoint | None = None
 
         self.log = logger
         self.log_job_description = log_job_description
@@ -1114,16 +1135,24 @@ class BaseWorker:
             sleep_time=60, daemon=True, exception_handler=self._pubsub_exception_handler
         )
 
-    def get_heartbeat_ttl(self, job: Job, working_time: float = 0.0) -> int:
+    def get_heartbeat_ttl(
+        self, job: Job, working_time: float = 0.0, effective_deadline: float | None = None
+    ) -> int:
         """Gets the TTL for the next heartbeat.
 
         Args:
             job (Job): The Job
             working_time (float): Seconds the job has been running. Defaults to 0.0.
+            effective_deadline (float | None): Epoch seconds of the execution's
+                current (possibly adjusted) deadline. When given it takes
+                precedence over the job's saved timeout.
 
         Returns:
             int: The heartbeat TTL.
         """
+        if effective_deadline is not None:
+            remaining_execution_time = max(0.0, effective_deadline - time.time())
+            return int(min(remaining_execution_time, self.job_monitoring_interval)) + 60
         if job.timeout and job.timeout > 0:
             remaining_execution_time = job.timeout - working_time
             return int(min(remaining_execution_time, self.job_monitoring_interval)) + 60
@@ -1246,10 +1275,20 @@ class BaseWorker:
     def maintain_heartbeats(self, job: Job, execution: Execution):
         """Updates worker, execution and job's last heartbeat fields."""
         worker_ttl = self.job_monitoring_interval + 60
+        # Follow a live-adjusted deadline so heartbeats/TTL keep a long
+        # extension alive instead of the originally saved timeout.
+        effective = timeout_control.get_effective_deadline(
+            self.connection, job.id, execution.id
+        )
+        effective_deadline = effective[0] if effective is not None else None
         with self.connection.pipeline() as pipeline:
             self.heartbeat(worker_ttl, pipeline=pipeline)
             working_time = (now() - job.started_at).total_seconds() if job.started_at else 0.0
-            ttl = int(self.get_heartbeat_ttl(job, working_time=working_time))
+            ttl = int(
+                self.get_heartbeat_ttl(
+                    job, working_time=working_time, effective_deadline=effective_deadline
+                )
+            )
 
             # Also need to update execution's heartbeat
             execution.heartbeat(job.started_job_registry, ttl, pipeline=pipeline)
@@ -1665,13 +1704,50 @@ class BaseWorker:
         Returns:
             bool: True after finished.
         """
+        controller = None
+        endpoint = None
+        # Operational escape hatch: RQ_TIMEOUT_CONTROL_DISABLE=1 restores the
+        # original one-shot death-penalty path exactly (no control thread).
+        control_enabled = not os.environ.get('RQ_TIMEOUT_CONTROL_DISABLE')
         try:
             remove_from_intermediate_queue = len(self.queues) == 1
             self.prepare_job_execution(job, remove_from_intermediate_queue)
 
             job.started_at = now()
             timeout = job.timeout or self.queue_class.DEFAULT_TIMEOUT
-            with self.death_penalty_class(timeout, JobTimeoutException, job_id=job.id):
+
+            penalty_kwargs: dict[str, Any] = {'job_id': job.id}
+            if control_enabled:
+                # Live timeout adjustment for this exact execution. The controller
+                # owns the reschedulable SIGALRM deadline; the endpoint thread serves
+                # adjustment/status commands from the per-execution Redis channel.
+                controller = timeout_control.ExecutionTimeoutController(
+                    job_id=job.id,
+                    execution_id=execution.id if execution is not None else None,
+                    timeout=timeout,
+                    started_at=job.started_at.timestamp(),
+                    exception=JobTimeoutException,
+                )
+                self._timeout_controller = controller
+                try:
+                    control_connection = timeout_control.build_control_connection(self.connection)
+                    endpoint = timeout_control.TimeoutControlEndpoint(
+                        controller, control_connection
+                    ).start()
+                    self._timeout_endpoint = endpoint
+                except Exception:  # noqa: BLE001 - control plane must never break execution
+                    self.log.exception(
+                        'Worker %s: could not start live timeout control for job %s; '
+                        'the job runs with its original timeout',
+                        self.name,
+                        job.id,
+                    )
+                    endpoint = None
+                    self._timeout_endpoint = None
+                if _penalty_accepts_timeout_controller(self.death_penalty_class):
+                    penalty_kwargs['timeout_controller'] = controller
+
+            with self.death_penalty_class(timeout, JobTimeoutException, **penalty_kwargs):
                 self.log.debug('Worker %s: performing job %s ...', self.name, job.id)
                 return_value = job.perform()
                 self.log.debug('Worker %s: finished performing job %s', self.name, job.id)
@@ -1680,8 +1756,79 @@ class BaseWorker:
         except:  # NOQA
             self._finalize_failure(job, queue, execution, sys.exc_info())
             return False
+        finally:
+            if endpoint is not None:
+                endpoint.stop()
+            self._timeout_endpoint = None
+            self._timeout_controller = None
 
         return True
+
+    # -- live timeout adjustment (command-channel entry points) ------------- #
+
+    def _resolve_local_execution_id(self, execution_id: str | None = None) -> str:
+        """Return the id of the execution currently running in this worker.
+
+        Called in the worker parent process from the pubsub command thread.
+        """
+        if execution_id:
+            execution = self.executions.get(execution_id)
+            if execution is None:
+                raise timeout_control.ExecutionTimeoutNotActive(
+                    f'worker {self.name!r} is not running execution {execution_id!r}'
+                )
+            return execution.id
+        current = self.execution
+        if current is None:
+            raise timeout_control.ExecutionTimeoutNotActive(
+                f'worker {self.name!r} has no running execution'
+            )
+        return current.id
+
+    def get_execution_timeout_status(self, execution_id: str | None = None) -> dict[str, Any]:
+        """Authoritative live timeout status of one of this worker's executions."""
+        exec_id = self._resolve_local_execution_id(execution_id)
+        status = timeout_control.get_execution_timeout_status(self.connection, self._current_job_id(), exec_id)
+        return status.as_dict()
+
+    def adjust_execution_timeout(
+        self,
+        execution_id: str | None = None,
+        timeout: Any = timeout_control.UNSET,
+        *,
+        extend_by: Any = timeout_control.UNSET,
+        deadline: Any = timeout_control.UNSET,
+        command_id: str | None = None,
+        wait: float = timeout_control.DEFAULT_ACK_TIMEOUT,
+        raise_on_error: bool = False,
+    ) -> dict[str, Any]:
+        """Adjust the timeout of one execution running on this worker.
+
+        This is the in-worker entry point used by the pubsub command handler;
+        the actual deadline is re-armed inside the work horse that owns the
+        SIGALRM.
+        """
+        exec_id = self._resolve_local_execution_id(execution_id)
+        job_id = self._current_job_id()
+        return timeout_control.adjust_execution_timeout(
+            self.connection,
+            job_id,
+            exec_id,
+            timeout,
+            extend_by=extend_by,
+            deadline=deadline,
+            command_id=command_id,
+            wait=wait,
+            raise_on_error=raise_on_error,
+        )
+
+    def _current_job_id(self) -> str:
+        job_id = self.get_current_job_id()
+        if not job_id:
+            raise timeout_control.ExecutionTimeoutNotActive(
+                f'worker {self.name!r} has no current job'
+            )
+        return job_id
 
     def main_work_horse(self, job: Job, queue: Queue):
         """This is the entry point of the newly spawned work horse.

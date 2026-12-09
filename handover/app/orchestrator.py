@@ -19,6 +19,7 @@ from typing import Any
 
 import redis as redis_lib
 from rq import Queue
+from rq import timeout_control as tc
 from rq.registry import ScheduledJobRegistry
 
 from .stations import STATIONS, Station
@@ -358,6 +359,73 @@ class Orchestrator:
         out: dict[str, list[str]] = {"queued": [], "canceled": [], "forwarded": []}
         self._propagate_locally(family_id, out)
         return rec
+
+    # -- 运行中执行的时限查看 / 在线调整 (仅针对明确的一次 RQ execution) ------ #
+    def _rq_id_for_timeout(self, family_id: str, key: str) -> str:
+        rec = self.store.get_job(family_id, key)
+        if not rec.rq_id:
+            raise ContractViolation(
+                f"job {key!r} has no RQ delivery yet", code="not_dispatched"
+            )
+        return rec.rq_id
+
+    def timeout_status(self, family_id: str, key: str, execution_id: str | None = None) -> dict[str, Any]:
+        """Return when the currently executing attempt will time out."""
+        rq_id = self._rq_id_for_timeout(family_id, key)
+        try:
+            status = tc.get_execution_timeout_status(
+                self.store.r, rq_id, execution_id, wait_for_status=3.0
+            )
+        except tc.ExecutionTimeoutNotActive as exc:
+            raise ContractViolation(str(exc), code="adjustment_ineffective") from exc
+        return status.as_dict()
+
+    def adjust_timeout(
+        self,
+        family_id: str,
+        key: str,
+        *,
+        timeout: float | None = None,
+        extend_by: float | None = None,
+        deadline: float | str | None = None,
+        execution_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Extend/shorten this one execution's limit; the new total is measured
+        from the execution start when ``timeout`` is given."""
+        rq_id = self._rq_id_for_timeout(family_id, key)
+        kwargs: dict[str, Any] = {}
+        if timeout is not None:
+            kwargs["timeout"] = timeout
+        if extend_by is not None:
+            kwargs["extend_by"] = extend_by
+        if deadline is not None:
+            if isinstance(deadline, str):
+                from datetime import datetime, timezone
+
+                parsed = datetime.fromisoformat(deadline.replace("Z", "+00:00"))
+                if parsed.tzinfo is None:
+                    parsed = parsed.replace(tzinfo=timezone.utc)
+                kwargs["deadline"] = parsed.timestamp()
+            else:
+                kwargs["deadline"] = deadline
+        if not kwargs:
+            raise ContractViolation(
+                "one of timeout, extend_by or deadline is required", code="bad_request"
+            )
+        try:
+            response = tc.adjust_execution_timeout(
+                self.store.r, rq_id, execution_id, wait=15.0, **kwargs
+            )
+        except tc.ExecutionTimeoutNotActive as exc:
+            # The attempt already succeeded/failed/timed out (or the explicit
+            # execution id belongs to a previous retry generation).
+            raise ContractViolation(str(exc), code="adjustment_ineffective") from exc
+        if not response.get("ok"):
+            code = f"timeout_{response.get('code', 'rejected')}"
+            raise ContractViolation(
+                response.get("error") or "timeout adjustment did not take effect", code=code
+            )
+        return response
 
     # -- 查询 -------------------------------------------------------------- #
     def query(self, family_id: str) -> dict[str, Any]:

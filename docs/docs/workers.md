@@ -561,6 +561,73 @@ redis = Redis()
 send_stop_job_command(redis, job_id)
 ```
 
+
+### Adjusting a Running Job's Timeout
+_New in version 3.0.1._
+
+A job's timeout is armed once, inside the work horse, from the timeout stored
+on the `Job` when it was dequeued. Changing `job.timeout` in Redis while the
+job is running does not move the alarm, and stopping the job terminates the
+execution. For the common case where a slow downstream call needs a little
+more (or less) time on *this* attempt, RQ can adjust the deadline of one
+explicit execution at runtime, on Linux workers that run jobs in a child
+process (the default `Worker`).
+
+The new limit is always a total number of seconds measured from the
+execution's start, so shortening recomputes the deadline as
+`started_at + new_timeout`; extending uses the same operation with a larger
+value. The adjustment is linearized against the old deadline expiry: an
+acknowledgement of `ok` means the new alarm is actually in force, while a
+request arriving after that attempt succeeded, failed or timed out is
+rejected with `execution_terminal` / `timeout_expired` /
+`execution_not_active`. Each adjustment targets one `Execution`; when the
+same job id is automatically retried, the new execution gets its own
+controller armed with the job's original timeout and is unaffected by
+adjustments aimed at the previous execution id.
+
+Inspect the current deadline:
+
+```python
+from rq import timeout_control
+
+status = timeout_control.get_execution_timeout_status(redis, job_id, execution_id)
+print(status.state, status.deadline, status.remaining)
+```
+
+Extend or shorten this execution (pass `execution_id` to target a specific
+attempt; omit it to use the job's current execution):
+
+```python
+# New total limit of 30 seconds from this execution's start.
+ack = timeout_control.adjust_execution_timeout(
+    redis, job_id, execution_id, timeout=30,
+)
+assert ack["ok"], ack
+
+# Or move the deadline by a delta (negative shortens the current total).
+timeout_control.extend_execution_timeout(redis, job_id, 20, execution_id)
+
+# Or set an absolute deadline (epoch seconds or a timezone-aware datetime).
+timeout_control.adjust_execution_timeout(
+    redis, job_id, execution_id, deadline=deadline_datetime,
+)
+```
+
+The same operations are available on the command line:
+
+```shell
+rq timeout <job_id>                      # show state/deadline/remaining
+rq timeout <job_id> --timeout 30        # set total limit from execution start
+rq timeout <job_id> --extend 20         # add 20 seconds to the current limit
+rq timeout <job_id> -e <execution_id>  # target one explicit execution
+rq timeout <job_id> --json               # machine-readable status/ack
+```
+
+A rejected adjustment exits non-zero with a clear message; the job itself is
+never killed by an adjustment. Jobs that exceed the effective limit still
+end through RQ's normal `JobTimeoutException` path, so failure handling and
+retry configuration behave exactly as for the original timeout.
+
 ## Worker Pool
 
 _New in version 1.14.0._

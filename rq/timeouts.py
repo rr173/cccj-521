@@ -59,6 +59,13 @@ class BaseDeathPenalty:
 
 
 class UnixSignalDeathPenalty(BaseDeathPenalty):
+    def __init__(self, timeout, exception=BaseTimeoutException, timeout_controller=None, **kwargs):
+        super().__init__(timeout, exception, **kwargs)
+        # Optional ExecutionTimeoutController that owns a reschedulable deadline
+        # for the same execution. When given, the controller installs and arms
+        # the SIGALRM handler so the timeout can be adjusted at runtime.
+        self._timeout_controller = timeout_controller
+
     def handle_death_penalty(self, signum, frame):
         raise self._exception(f'Task exceeded maximum timeout value ({self._timeout} seconds)')
 
@@ -66,6 +73,9 @@ class UnixSignalDeathPenalty(BaseDeathPenalty):
         """Sets up an alarm signal and a signal handler that raises
         an exception after the timeout amount (expressed in seconds).
         """
+        if self._timeout_controller is not None:
+            self._timeout_controller.install()
+            return
         signal.signal(signal.SIGALRM, self.handle_death_penalty)
         signal.alarm(self._timeout)
 
@@ -73,6 +83,9 @@ class UnixSignalDeathPenalty(BaseDeathPenalty):
         """Removes the death penalty alarm and puts back the system into
         default signal handling.
         """
+        if self._timeout_controller is not None:
+            self._timeout_controller.deactivate()
+            return
         signal.alarm(0)
         signal.signal(signal.SIGALRM, signal.SIG_DFL)
 

@@ -7,6 +7,10 @@
   GET  /families/<fid>/jobs/<k>  查询单个逻辑任务
   POST /families/<fid>/handover  显式接续, body: {target: "B"}
   POST /families/<fid>/cancel    取消任务, body: {job_key}
+  GET  /families/<fid>/jobs/<k>/timeout   查看本次执行的超时截止时刻/剩余秒数
+  POST /families/<fid>/jobs/<k>/timeout   在线调整本次执行时限
+         body: {timeout} (距本次开始的总秒数, 延长/缩短同口径) | {extend_by} | {deadline}
+         可选 {execution_id}; 执行已终结时返回 409 code=adjustment_ineffective
   GET  /directory                本库族目录
 所有业务拒绝都返回 4xx + {error, code}; 非预期错误才是 5xx。
 """
@@ -81,6 +85,13 @@ class Handler(BaseHTTPRequestHandler):
                 store = _store_for(station)
                 rec = store.get_job(parts[2], parts[4])
                 return self._json(200, rec.public_dict())
+            # /families/<fid>/jobs/<key>/timeout
+            if len(parts) == 6 and parts[1] == "families" and parts[3] == "jobs" and parts[5] == "timeout":
+                station = self._qs().get("station")
+                store = _store_for(station)
+                execution_id = self._qs().get("execution_id")
+                status = Orchestrator(store).timeout_status(parts[2], parts[4], execution_id)
+                return self._json(200, {"timeout": status})
             return self._json(404, {"error": "not found", "code": "not_found"})
         except (UnknownFamily, UnknownJob) as exc:
             return self._json(404, {"error": str(exc), "code": exc.code})
@@ -126,6 +137,19 @@ class Handler(BaseHTTPRequestHandler):
                 store = _store_for(station)
                 rec = Orchestrator(store).cancel_job(parts[2], str(body["job_key"]))
                 return self._json(200, {"canceled": rec.public_dict()})
+            # /families/<fid>/jobs/<key>/timeout
+            if len(parts) == 6 and parts[1] == "families" and parts[3] == "jobs" and parts[5] == "timeout":
+                station = self._qs().get("station")
+                store = _store_for(station)
+                response = Orchestrator(store).adjust_timeout(
+                    parts[2],
+                    parts[4],
+                    timeout=body.get("timeout"),
+                    extend_by=body.get("extend_by"),
+                    deadline=body.get("deadline"),
+                    execution_id=body.get("execution_id") or self._qs().get("execution_id"),
+                )
+                return self._json(200, {"adjusted": response})
             return self._json(404, {"error": "not found", "code": "not_found"})
         except KeyError as exc:
             return self._json(400, {"error": f"missing field {exc}", "code": "bad_request"})
