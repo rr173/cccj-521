@@ -1,0 +1,15 @@
+2026-12-09 09:48:56,550 INFO handover.worker: [worker-crash-2-09736021] starting on station B queue=rq:station-b
+2026-12-09 09:48:56,550 INFO rq.worker: Worker worker-crash-2-09736021: started with PID 10999, version 3.0.1
+2026-12-09 09:48:56,550 INFO rq.worker: Worker worker-crash-2-09736021: subscribing to channel rq:pubsub:worker-crash-2-09736021
+2026-12-09 09:48:56,552 INFO rq.worker: *** Listening on rq:station-b...
+2026-12-09 09:48:56,553 INFO rq.worker: Worker worker-crash-2-09736021: cleaning registries for queue: rq:station-b
+2026-12-09 09:48:57,551 WARNING handover.orchestrator: reaping stale lease for fam-crash/long
+2026-12-09 09:48:57,555 INFO handover.orchestrator: dispatched fam-crash/long -> rq:rqjob-550a159265-fam-crash__long state=QUEUED delay=0.00
+2026-12-09 09:48:57,557 INFO rq.worker: Worker worker-crash-2-09736021: rq:station-b: app.tasks.run_job('fam-crash', 'long', 'producer@B') (rqjob-550a159265-fam-crash__long)
+2026-12-09 09:48:57,558 INFO handover.worker: [worker-crash-2-09736021] reconcile: {'reaped': ['long'], 'redispatched': [], 'pulled': [], 'finalized': [], 'skipped': []}
+2026-12-09 09:48:57,766 INFO rq.worker: Successfully completed app.tasks.run_job('fam-crash', 'long', 'producer@B') job in 0:00:00.204036s on worker worker-crash-2-09736021
+2026-12-09 09:48:57,766 INFO rq.worker: Worker worker-crash-2-09736021: rq:station-b: Job OK (rqjob-550a159265-fam-crash__long)
+2026-12-09 09:48:57,766 INFO rq.worker: Worker worker-crash-2-09736021: job rqjob-550a159265-fam-crash__long result is kept for 3600 seconds
+2026-12-09 09:48:57,865 INFO rq.worker: Worker worker-crash-2-09736021 [PID 10999]: warm shut down requested
+2026-12-09 09:48:57,868 INFO rq.worker: Worker worker-crash-2-09736021: unsubscribing from channel rq:pubsub:worker-crash-2-09736021
+2026-12-09 09:48:57,868 INFO handover.worker: [worker-crash-2-09736021] exited

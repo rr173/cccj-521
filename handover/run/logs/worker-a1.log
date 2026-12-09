@@ -1,0 +1,70 @@
+2026-12-09 09:48:43,193 INFO handover.worker: [worker-A1] starting on station A queue=rq:station-a
+2026-12-09 09:48:43,194 INFO rq.worker: Worker worker-A1: started with PID 10870, version 3.0.1
+2026-12-09 09:48:43,194 INFO rq.worker: Worker worker-A1: subscribing to channel rq:pubsub:worker-A1
+2026-12-09 09:48:43,198 INFO rq.worker: *** Listening on rq:station-a...
+2026-12-09 09:48:43,198 INFO rq.worker: Worker worker-A1: cleaning registries for queue: rq:station-a
+2026-12-09 09:48:43,200 INFO rq.worker: Worker worker-A1: cleaning group registries
+2026-12-09 09:48:44,038 INFO rq.worker: Worker worker-A1: rq:station-a: app.tasks.run_job('decoy-A', 'shared-key', 'producer@A') (rqjob-380aff1cd6-decoy-A__shared-key)
+2026-12-09 09:48:44,043 INFO rq.worker: Successfully completed app.tasks.run_job('decoy-A', 'shared-key', 'producer@A') job in 0:00:00.002237s on worker worker-A1
+2026-12-09 09:48:44,043 INFO rq.worker: Worker worker-A1: rq:station-a: Job OK (rqjob-380aff1cd6-decoy-A__shared-key)
+2026-12-09 09:48:44,043 INFO rq.worker: Worker worker-A1: job rqjob-380aff1cd6-decoy-A__shared-key result is kept for 3600 seconds
+2026-12-09 09:48:44,368 INFO rq.worker: Worker worker-A1: rq:station-a: app.tasks.run_job('wo-100', 'p2', 'producer@A') (rqjob-297c2e9054-wo-100__p2)
+2026-12-09 09:48:45,376 INFO handover.orchestrator: forwarded terminal wo-100/p2(SUCCEEDED) -> station B, propagated={'queued': [], 'canceled': [], 'forwarded': []}
+2026-12-09 09:48:45,378 INFO rq.worker: Successfully completed app.tasks.run_job('wo-100', 'p2', 'producer@A') job in 0:00:01.006209s on worker worker-A1
+2026-12-09 09:48:45,378 INFO rq.worker: Worker worker-A1: rq:station-a: Job OK (rqjob-297c2e9054-wo-100__p2)
+2026-12-09 09:48:45,378 INFO rq.worker: Worker worker-A1: job rqjob-297c2e9054-wo-100__p2 result is kept for 3600 seconds
+2026-12-09 09:48:45,380 INFO rq.worker: Worker worker-A1: rq:station-a: app.tasks.run_job('wo-100', 'p2b', 'producer@A') (rqjob-b17bbcdf01-wo-100__p2b)
+2026-12-09 09:48:45,388 INFO rq.worker: Successfully completed app.tasks.run_job('wo-100', 'p2b', 'producer@A') job in 0:00:00.004519s on worker worker-A1
+2026-12-09 09:48:45,388 INFO rq.worker: Worker worker-A1: rq:station-a: Job OK (rqjob-b17bbcdf01-wo-100__p2b)
+2026-12-09 09:48:45,388 INFO rq.worker: Worker worker-A1: job rqjob-b17bbcdf01-wo-100__p2b result is kept for 3600 seconds
+2026-12-09 09:48:45,390 INFO rq.worker: Worker worker-A1: rq:station-a: app.tasks.run_job('wo-100', 'p3', 'producer@A') (rqjob-390605159a-wo-100__p3)
+2026-12-09 09:48:45,392 WARNING handover.tasks: task wo-100/p3 failed: RuntimeError: prep task p3 of family wo-100 failed by contract
+2026-12-09 09:48:45,395 INFO handover.orchestrator: dispatched wo-100/rv-soft -> rq:rqjob-e1845260fe-wo-100__rv-soft state=QUEUED delay=0.00
+2026-12-09 09:48:45,397 INFO rq.worker: Successfully completed app.tasks.run_job('wo-100', 'p3', 'producer@A') job in 0:00:00.004680s on worker worker-A1
+2026-12-09 09:48:45,397 INFO rq.worker: Worker worker-A1: rq:station-a: Job OK (rqjob-390605159a-wo-100__p3)
+2026-12-09 09:48:45,397 INFO rq.worker: Worker worker-A1: job rqjob-390605159a-wo-100__p3 result is kept for 3600 seconds
+2026-12-09 09:48:45,399 INFO rq.worker: Worker worker-A1: rq:station-a: app.tasks.run_job('wo-101', 'n1', 'producer@A') (rqjob-d945bf94ca-wo-101__n1)
+2026-12-09 09:48:45,904 INFO rq.worker: Successfully completed app.tasks.run_job('wo-101', 'n1', 'producer@A') job in 0:00:00.502531s on worker worker-A1
+2026-12-09 09:48:45,904 INFO rq.worker: Worker worker-A1: rq:station-a: Job OK (rqjob-d945bf94ca-wo-101__n1)
+2026-12-09 09:48:45,904 INFO rq.worker: Worker worker-A1: job rqjob-d945bf94ca-wo-101__n1 result is kept for 3600 seconds
+2026-12-09 09:48:45,907 INFO rq.worker: Worker worker-A1: rq:station-a: app.tasks.run_job('wo-100', 'rv-soft', 'producer@A') (rqjob-e1845260fe-wo-100__rv-soft)
+2026-12-09 09:48:45,913 INFO rq.worker: Successfully completed app.tasks.run_job('wo-100', 'rv-soft', 'producer@A') job in 0:00:00.004019s on worker worker-A1
+2026-12-09 09:48:45,914 INFO rq.worker: Worker worker-A1: rq:station-a: Job OK (rqjob-e1845260fe-wo-100__rv-soft)
+2026-12-09 09:48:45,914 INFO rq.worker: Worker worker-A1: job rqjob-e1845260fe-wo-100__rv-soft result is kept for 3600 seconds
+2026-12-09 09:48:48,379 INFO rq.worker: Worker worker-A1: rq:station-a: app.tasks.run_job('wo-100', 'rv', 'producer@A') (rqjob-91db7d55c4-wo-100__rv)
+2026-12-09 09:48:48,386 INFO handover.orchestrator: dispatched wo-100/pk -> rq:rqjob-8d1f3d99a3-wo-100__pk state=SCHEDULED delay=3.97
+2026-12-09 09:48:48,388 INFO rq.worker: Successfully completed app.tasks.run_job('wo-100', 'rv', 'producer@A') job in 0:00:00.005345s on worker worker-A1
+2026-12-09 09:48:48,388 INFO rq.worker: Worker worker-A1: rq:station-a: Job OK (rqjob-91db7d55c4-wo-100__rv)
+2026-12-09 09:48:48,388 INFO rq.worker: Worker worker-A1: job rqjob-91db7d55c4-wo-100__rv result is kept for 3600 seconds
+2026-12-09 09:48:52,209 INFO handover.worker: [worker-A1] scheduler enqueued due jobs: ['rqjob-8d1f3d99a3-wo-100__pk']
+2026-12-09 09:48:52,216 INFO rq.worker: Worker worker-A1: rq:station-a: app.tasks.run_job('wo-100', 'pk', 'producer@A') (rqjob-8d1f3d99a3-wo-100__pk)
+2026-12-09 09:48:52,218 INFO handover.tasks: job wo-100/pk not due until 1796809732.355 (now 1796809732.219), re-scheduling
+2026-12-09 09:48:52,220 INFO handover.orchestrator: dispatched wo-100/pk -> rq:rqjob-8d1f3d99a3-wo-100__pk state=SCHEDULED delay=0.14
+2026-12-09 09:48:52,222 INFO rq.worker: Successfully completed app.tasks.run_job('wo-100', 'pk', 'producer@A') job in 0:00:00.002291s on worker worker-A1
+2026-12-09 09:48:52,223 INFO rq.worker: Worker worker-A1: rq:station-a: Job OK (rqjob-8d1f3d99a3-wo-100__pk)
+2026-12-09 09:48:52,223 INFO rq.worker: Worker worker-A1: job rqjob-8d1f3d99a3-wo-100__pk result is kept for 3600 seconds
+2026-12-09 09:48:52,712 INFO handover.worker: [worker-A1] scheduler enqueued due jobs: ['rqjob-8d1f3d99a3-wo-100__pk']
+2026-12-09 09:48:57,937 INFO rq.worker: Worker worker-A1: rq:station-a: app.tasks.run_job('fam-lock', 'j', 'producer@A') (rqjob-c929b25356-fam-lock__j)
+2026-12-09 09:48:58,148 INFO rq.worker: Successfully completed app.tasks.run_job('fam-lock', 'j', 'producer@A') job in 0:00:00.202847s on worker worker-A1
+2026-12-09 09:48:58,149 INFO rq.worker: Worker worker-A1: rq:station-a: Job OK (rqjob-c929b25356-fam-lock__j)
+2026-12-09 09:48:58,149 INFO rq.worker: Worker worker-A1: job rqjob-c929b25356-fam-lock__j result is kept for 3600 seconds
+2026-12-09 09:50:00,578 INFO rq.worker: Worker worker-A1: rq:station-a: app.tasks.run_job('wo-100', 'p1', 'producer@A') (rqjob-fe5cdc60ea-wo-100__p1)
+2026-12-09 09:50:04,585 INFO handover.orchestrator: dispatched wo-100/rv -> rq:rqjob-91db7d55c4-wo-100__rv state=QUEUED delay=0.00
+2026-12-09 09:50:04,585 INFO handover.orchestrator: forwarded terminal wo-100/p1(SUCCEEDED) -> station B, propagated={'queued': ['rv'], 'canceled': [], 'forwarded': []}
+2026-12-09 09:50:04,588 INFO handover.orchestrator: dispatched wo-100/rv -> rq:rqjob-91db7d55c4-wo-100__rv state=QUEUED delay=0.00
+2026-12-09 09:50:04,591 INFO rq.worker: Successfully completed app.tasks.run_job('wo-100', 'p1', 'producer@A') job in 0:00:04.009553s on worker worker-A1
+2026-12-09 09:50:04,592 INFO rq.worker: Worker worker-A1: rq:station-a: Job OK (rqjob-fe5cdc60ea-wo-100__p1)
+2026-12-09 09:50:04,592 INFO rq.worker: Worker worker-A1: job rqjob-fe5cdc60ea-wo-100__p1 result is kept for 3600 seconds
+2026-12-09 09:50:08,335 INFO rq.worker: Worker worker-A1: rq:station-a: app.tasks.run_job('wo-100', 'pk', 'producer@A') (rqjob-8d1f3d99a3-wo-100__pk)
+2026-12-09 09:50:08,336 INFO handover.worker: [worker-A1] scheduler enqueued due jobs: ['rqjob-8d1f3d99a3-wo-100__pk']
+2026-12-09 09:50:08,337 INFO handover.tasks: job wo-100/pk not due until 1796809808.572 (now 1796809808.338), re-scheduling
+2026-12-09 09:50:08,338 INFO handover.orchestrator: dispatched wo-100/pk -> rq:rqjob-8d1f3d99a3-wo-100__pk state=SCHEDULED delay=0.23
+2026-12-09 09:50:08,340 INFO rq.worker: Successfully completed app.tasks.run_job('wo-100', 'pk', 'producer@A') job in 0:00:00.001349s on worker worker-A1
+2026-12-09 09:50:08,340 INFO rq.worker: Worker worker-A1: rq:station-a: Job OK (rqjob-8d1f3d99a3-wo-100__pk)
+2026-12-09 09:50:08,340 INFO rq.worker: Worker worker-A1: job rqjob-8d1f3d99a3-wo-100__pk result is kept for 3600 seconds
+2026-12-09 09:50:08,839 INFO rq.worker: Worker worker-A1: rq:station-a: app.tasks.run_job('wo-100', 'pk', 'producer@A') (rqjob-8d1f3d99a3-wo-100__pk)
+2026-12-09 09:50:08,839 INFO handover.worker: [worker-A1] scheduler enqueued due jobs: ['rqjob-8d1f3d99a3-wo-100__pk']
+2026-12-09 09:50:08,845 INFO handover.orchestrator: family wo-100 handover finalized -> station B
+2026-12-09 09:50:08,846 INFO rq.worker: Successfully completed app.tasks.run_job('wo-100', 'pk', 'producer@A') job in 0:00:00.004765s on worker worker-A1
+2026-12-09 09:50:08,846 INFO rq.worker: Worker worker-A1: rq:station-a: Job OK (rqjob-8d1f3d99a3-wo-100__pk)
+2026-12-09 09:50:08,846 INFO rq.worker: Worker worker-A1: job rqjob-8d1f3d99a3-wo-100__pk result is kept for 3600 seconds

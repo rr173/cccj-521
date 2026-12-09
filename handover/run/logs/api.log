@@ -1,0 +1,158 @@
+2026-12-09 09:48:43,189 INFO handover.api: handover API listening on 0.0.0.0:8080
+2026-12-09 09:48:43,311 INFO handover.api: 127.0.0.1 - "GET /health HTTP/1.1" 200 -
+2026-12-09 09:48:44,036 INFO handover.orchestrator: dispatched decoy-A/shared-key -> rq:rqjob-380aff1cd6-decoy-A__shared-key state=QUEUED delay=0.00
+2026-12-09 09:48:44,036 INFO handover.api: 127.0.0.1 - "POST /families HTTP/1.1" 201 -
+2026-12-09 09:48:44,041 INFO handover.orchestrator: dispatched decoy-B/shared-key -> rq:rqjob-b82f0ba98f-decoy-B__shared-key state=QUEUED delay=0.00
+2026-12-09 09:48:44,041 INFO handover.api: 127.0.0.1 - "POST /families HTTP/1.1" 201 -
+2026-12-09 09:48:44,044 INFO handover.api: 127.0.0.1 - "GET /families/decoy-A?station=A HTTP/1.1" 200 -
+2026-12-09 09:48:44,046 INFO handover.api: 127.0.0.1 - "GET /families/decoy-B?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:44,350 INFO handover.api: 127.0.0.1 - "GET /families/decoy-B?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:44,352 INFO handover.api: 127.0.0.1 - "GET /families/decoy-A/jobs/shared-key?station=A HTTP/1.1" 200 -
+2026-12-09 09:48:44,354 INFO handover.api: 127.0.0.1 - "GET /families/decoy-B/jobs/shared-key?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:44,366 INFO handover.orchestrator: dispatched wo-100/p1 -> rq:rqjob-fe5cdc60ea-wo-100__p1 state=QUEUED delay=0.00
+2026-12-09 09:48:44,368 INFO handover.orchestrator: dispatched wo-100/p2 -> rq:rqjob-297c2e9054-wo-100__p2 state=QUEUED delay=0.00
+2026-12-09 09:48:44,370 INFO handover.orchestrator: dispatched wo-100/p2b -> rq:rqjob-b17bbcdf01-wo-100__p2b state=QUEUED delay=0.00
+2026-12-09 09:48:44,371 INFO handover.orchestrator: dispatched wo-100/p3 -> rq:rqjob-390605159a-wo-100__p3 state=QUEUED delay=0.00
+2026-12-09 09:48:44,371 INFO handover.api: 127.0.0.1 - "POST /families HTTP/1.1" 201 -
+2026-12-09 09:48:44,375 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=A HTTP/1.1" 200 -
+2026-12-09 09:48:44,378 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=A HTTP/1.1" 200 -
+2026-12-09 09:48:44,385 INFO handover.orchestrator: dispatched wo-100/p2b -> rq:rqjob-b17bbcdf01-wo-100__p2b state=QUEUED delay=0.00
+2026-12-09 09:48:44,387 INFO handover.orchestrator: dispatched wo-100/p3 -> rq:rqjob-390605159a-wo-100__p3 state=QUEUED delay=0.00
+2026-12-09 09:48:44,389 INFO handover.orchestrator: dispatched wo-100/pk -> rq:rqjob-8d1f3d99a3-wo-100__pk state=SCHEDULED delay=7.97
+2026-12-09 09:48:44,393 INFO handover.api: 127.0.0.1 - "POST /families/wo-100/handover HTTP/1.1" 200 -
+2026-12-09 09:48:44,511 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:44,514 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=A HTTP/1.1" 200 -
+2026-12-09 09:48:44,516 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:44,521 INFO handover.orchestrator: dispatched wo-101/n1 -> rq:rqjob-d945bf94ca-wo-101__n1 state=QUEUED delay=0.00
+2026-12-09 09:48:44,521 INFO handover.api: 127.0.0.1 - "POST /families HTTP/1.1" 201 -
+2026-12-09 09:48:44,524 INFO handover.api: 127.0.0.1 - "GET /families/wo-101?station=A HTTP/1.1" 200 -
+2026-12-09 09:48:44,827 INFO handover.api: 127.0.0.1 - "GET /families/wo-101?station=A HTTP/1.1" 200 -
+2026-12-09 09:48:45,130 INFO handover.api: 127.0.0.1 - "GET /families/wo-101?station=A HTTP/1.1" 200 -
+2026-12-09 09:48:45,433 INFO handover.api: 127.0.0.1 - "GET /families/wo-101?station=A HTTP/1.1" 200 -
+2026-12-09 09:48:45,736 INFO handover.api: 127.0.0.1 - "GET /families/wo-101?station=A HTTP/1.1" 200 -
+2026-12-09 09:48:46,041 INFO handover.api: 127.0.0.1 - "GET /families/wo-101?station=A HTTP/1.1" 200 -
+2026-12-09 09:48:46,044 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:46,347 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:46,651 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:46,954 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:47,258 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:47,561 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:47,865 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:48,168 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:48,471 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:48,775 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:49,079 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:49,382 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:49,685 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:49,989 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:50,293 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:50,596 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:50,901 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:51,205 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:51,509 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:51,812 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:52,116 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:52,421 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:52,724 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:52,728 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:52,730 INFO handover.api: 127.0.0.1 - "GET /families/wo-100/jobs/rv?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:52,732 INFO handover.api: 127.0.0.1 - "GET /families/wo-100/jobs/pk?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:52,734 INFO handover.api: 127.0.0.1 - "GET /families/wo-100/jobs/p2b?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:52,740 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:52,743 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:52,747 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=A HTTP/1.1" 200 -
+2026-12-09 09:48:52,749 INFO handover.api: 127.0.0.1 - "GET /families/decoy-A?station=A HTTP/1.1" 200 -
+2026-12-09 09:48:52,751 INFO handover.api: 127.0.0.1 - "GET /families/decoy-B?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:52,754 INFO handover.api: 127.0.0.1 - "POST /families HTTP/1.1" 409 -
+2026-12-09 09:48:52,756 INFO handover.api: 127.0.0.1 - "GET /families/ghost-family HTTP/1.1" 404 -
+2026-12-09 09:48:52,758 INFO handover.api: 127.0.0.1 - "POST /families/wo-100/cancel HTTP/1.1" 409 -
+2026-12-09 09:48:56,021 INFO handover.orchestrator: dispatched fam-crash/long -> rq:rqjob-550a159265-fam-crash__long state=QUEUED delay=0.00
+2026-12-09 09:48:56,021 INFO handover.api: 127.0.0.1 - "POST /families HTTP/1.1" 201 -
+2026-12-09 09:48:56,024 INFO handover.api: 127.0.0.1 - "GET /families/fam-crash?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:56,329 INFO handover.api: 127.0.0.1 - "GET /families/fam-crash?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:56,331 INFO handover.api: 127.0.0.1 - "GET /families/fam-crash/jobs/long?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:56,345 INFO handover.api: 127.0.0.1 - "GET /families/fam-crash?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:56,648 INFO handover.api: 127.0.0.1 - "GET /families/fam-crash?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:56,951 INFO handover.api: 127.0.0.1 - "GET /families/fam-crash?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:57,254 INFO handover.api: 127.0.0.1 - "GET /families/fam-crash?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:57,557 INFO handover.api: 127.0.0.1 - "GET /families/fam-crash?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:57,861 INFO handover.api: 127.0.0.1 - "GET /families/fam-crash?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:57,864 INFO handover.api: 127.0.0.1 - "GET /families/fam-crash/jobs/long?station=B HTTP/1.1" 200 -
+2026-12-09 09:48:57,936 INFO handover.orchestrator: dispatched fam-lock/j -> rq:rqjob-c929b25356-fam-lock__j state=QUEUED delay=0.00
+2026-12-09 09:48:57,936 INFO handover.api: 127.0.0.1 - "POST /families HTTP/1.1" 201 -
+2026-12-09 09:48:57,940 INFO handover.api: 127.0.0.1 - "GET /families/fam-lock?station=A HTTP/1.1" 200 -
+2026-12-09 09:48:58,244 INFO handover.api: 127.0.0.1 - "GET /families/fam-lock?station=A HTTP/1.1" 200 -
+2026-12-09 09:48:58,245 INFO handover.api: 127.0.0.1 - "POST /families/fam-lock/handover HTTP/1.1" 409 -
+2026-12-09 09:48:58,256 INFO handover.orchestrator: family fam-lock handover finalized -> station B
+2026-12-09 09:48:58,256 INFO handover.api: 127.0.0.1 - "POST /families/fam-lock/handover HTTP/1.1" 200 -
+2026-12-09 09:48:58,259 INFO handover.api: 127.0.0.1 - "POST /families/fam-lock/handover HTTP/1.1" 200 -
+2026-12-09 09:48:58,261 INFO handover.api: 127.0.0.1 - "POST /families/ghost/handover HTTP/1.1" 404 -
+2026-12-09 09:50:00,254 INFO handover.orchestrator: dispatched decoy-A/shared-key -> rq:rqjob-380aff1cd6-decoy-A__shared-key state=QUEUED delay=0.00
+2026-12-09 09:50:00,254 INFO handover.api: 127.0.0.1 - "POST /families HTTP/1.1" 201 -
+2026-12-09 09:50:00,259 INFO handover.orchestrator: dispatched decoy-B/shared-key -> rq:rqjob-b82f0ba98f-decoy-B__shared-key state=QUEUED delay=0.00
+2026-12-09 09:50:00,259 INFO handover.api: 127.0.0.1 - "POST /families HTTP/1.1" 201 -
+2026-12-09 09:50:00,262 INFO handover.api: 127.0.0.1 - "GET /families/decoy-A?station=A HTTP/1.1" 200 -
+2026-12-09 09:50:00,264 INFO handover.api: 127.0.0.1 - "GET /families/decoy-B?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:00,568 INFO handover.api: 127.0.0.1 - "GET /families/decoy-B?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:00,570 INFO handover.api: 127.0.0.1 - "GET /families/decoy-A/jobs/shared-key?station=A HTTP/1.1" 200 -
+2026-12-09 09:50:00,571 INFO handover.api: 127.0.0.1 - "GET /families/decoy-B/jobs/shared-key?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:00,577 INFO handover.orchestrator: dispatched wo-100/p1 -> rq:rqjob-fe5cdc60ea-wo-100__p1 state=QUEUED delay=0.00
+2026-12-09 09:50:00,578 INFO handover.orchestrator: dispatched wo-100/p2 -> rq:rqjob-297c2e9054-wo-100__p2 state=QUEUED delay=0.00
+2026-12-09 09:50:00,579 INFO handover.orchestrator: dispatched wo-100/p2b -> rq:rqjob-b17bbcdf01-wo-100__p2b state=QUEUED delay=0.00
+2026-12-09 09:50:00,580 INFO handover.orchestrator: dispatched wo-100/p3 -> rq:rqjob-390605159a-wo-100__p3 state=QUEUED delay=0.00
+2026-12-09 09:50:00,580 INFO handover.api: 127.0.0.1 - "POST /families HTTP/1.1" 201 -
+2026-12-09 09:50:00,582 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=A HTTP/1.1" 200 -
+2026-12-09 09:50:00,585 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=A HTTP/1.1" 200 -
+2026-12-09 09:50:00,591 INFO handover.orchestrator: dispatched wo-100/p2b -> rq:rqjob-b17bbcdf01-wo-100__p2b state=QUEUED delay=0.00
+2026-12-09 09:50:00,593 INFO handover.orchestrator: dispatched wo-100/p3 -> rq:rqjob-390605159a-wo-100__p3 state=QUEUED delay=0.00
+2026-12-09 09:50:00,594 INFO handover.orchestrator: dispatched wo-100/pk -> rq:rqjob-8d1f3d99a3-wo-100__pk state=SCHEDULED delay=7.98
+2026-12-09 09:50:00,596 INFO handover.api: 127.0.0.1 - "POST /families/wo-100/handover HTTP/1.1" 200 -
+2026-12-09 09:50:00,710 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:00,713 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=A HTTP/1.1" 200 -
+2026-12-09 09:50:00,715 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:00,719 INFO handover.orchestrator: dispatched wo-101/n1 -> rq:rqjob-d945bf94ca-wo-101__n1 state=QUEUED delay=0.00
+2026-12-09 09:50:00,720 INFO handover.api: 127.0.0.1 - "POST /families HTTP/1.1" 201 -
+2026-12-09 09:50:00,721 INFO handover.api: 127.0.0.1 - "GET /families/wo-101?station=A HTTP/1.1" 200 -
+2026-12-09 09:50:01,025 INFO handover.api: 127.0.0.1 - "GET /families/wo-101?station=A HTTP/1.1" 200 -
+2026-12-09 09:50:01,328 INFO handover.api: 127.0.0.1 - "GET /families/wo-101?station=A HTTP/1.1" 200 -
+2026-12-09 09:50:01,631 INFO handover.api: 127.0.0.1 - "GET /families/wo-101?station=A HTTP/1.1" 200 -
+2026-12-09 09:50:01,934 INFO handover.api: 127.0.0.1 - "GET /families/wo-101?station=A HTTP/1.1" 200 -
+2026-12-09 09:50:02,238 INFO handover.api: 127.0.0.1 - "GET /families/wo-101?station=A HTTP/1.1" 200 -
+2026-12-09 09:50:02,241 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:02,545 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:02,849 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:03,153 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:03,456 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:03,760 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:04,063 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:04,366 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:04,670 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:04,973 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:05,277 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:05,580 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:05,884 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:06,187 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:06,491 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:06,794 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:07,097 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:07,401 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:07,705 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:08,008 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:08,312 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:08,615 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:08,919 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:08,922 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:08,924 INFO handover.api: 127.0.0.1 - "GET /families/wo-100/jobs/rv?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:08,926 INFO handover.api: 127.0.0.1 - "GET /families/wo-100/jobs/pk?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:08,927 INFO handover.api: 127.0.0.1 - "GET /families/wo-100/jobs/p2b?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:08,930 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:08,932 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:08,935 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=A HTTP/1.1" 200 -
+2026-12-09 09:50:08,937 INFO handover.api: 127.0.0.1 - "GET /families/decoy-A?station=A HTTP/1.1" 200 -
+2026-12-09 09:50:08,939 INFO handover.api: 127.0.0.1 - "GET /families/decoy-B?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:08,942 INFO handover.api: 127.0.0.1 - "POST /families HTTP/1.1" 409 -
+2026-12-09 09:50:08,944 INFO handover.api: 127.0.0.1 - "GET /families/ghost-family HTTP/1.1" 404 -
+2026-12-09 09:50:08,945 INFO handover.api: 127.0.0.1 - "POST /families/wo-100/cancel HTTP/1.1" 409 -
+2026-12-09 09:50:08,996 INFO handover.api: 127.0.0.1 - "GET /families/wo-100?station=B HTTP/1.1" 200 -
+2026-12-09 09:50:09,021 INFO handover.api: 127.0.0.1 - "GET /families/decoy-A/jobs/shared-key?station=A HTTP/1.1" 200 -
+2026-12-09 09:50:09,049 INFO handover.api: 127.0.0.1 - "GET /families/decoy-B/jobs/shared-key?station=B HTTP/1.1" 200 -

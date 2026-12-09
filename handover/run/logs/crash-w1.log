@@ -1,0 +1,7 @@
+2026-12-09 09:48:56,235 INFO handover.worker: [worker-crash-1-09736021] starting on station B queue=rq:station-b
+2026-12-09 09:48:56,236 INFO rq.worker: Worker worker-crash-1-09736021: started with PID 10991, version 3.0.1
+2026-12-09 09:48:56,237 INFO rq.worker: Worker worker-crash-1-09736021: subscribing to channel rq:pubsub:worker-crash-1-09736021
+2026-12-09 09:48:56,238 INFO rq.worker: *** Listening on rq:station-b...
+2026-12-09 09:48:56,239 INFO rq.worker: Worker worker-crash-1-09736021: cleaning registries for queue: rq:station-b
+2026-12-09 09:48:56,241 INFO rq.worker: Worker worker-crash-1-09736021: cleaning group registries
+2026-12-09 09:48:56,245 INFO rq.worker: Worker worker-crash-1-09736021: rq:station-b: app.tasks.run_job('fam-crash', 'long', 'producer@B') (rqjob-550a159265-fam-crash__long)

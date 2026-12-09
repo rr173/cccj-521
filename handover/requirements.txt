@@ -1,0 +1,2 @@
+redis>=5.0
+# RQ 使用工作区仓库 /workspace (rq 3.0.1): pip install -e /workspace

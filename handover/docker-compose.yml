@@ -1,0 +1,76 @@
+# 工单族在线接续 —— 完整拓扑:
+#   两台相互独立的 Redis (各自独立服务, 不共享数据)
+#   两个生产者 (每工位一个), 一个 API, 四个工作进程容器 (每工位两个)
+services:
+  redis-a:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "no", "--save", ""]
+    ports: ["6379:6379"]
+  redis-b:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "no", "--save", ""]
+    ports: ["6380:6379"]
+
+  producer-a:
+    build: .
+    environment:
+      ROLE: producer
+      STATION: A
+      STATION_A_REDIS_URL: redis://redis-a:6379/0
+      STATION_B_REDIS_URL: redis://redis-b:6379/0
+    depends_on: [redis-a, redis-b]
+  producer-b:
+    build: .
+    environment:
+      ROLE: producer
+      STATION: B
+      STATION_A_REDIS_URL: redis://redis-a:6379/0
+      STATION_B_REDIS_URL: redis://redis-b:6379/0
+    depends_on: [redis-a, redis-b]
+
+  worker-a1:
+    build: .
+    environment:
+      ROLE: worker
+      STATION: A
+      WORKER_NAME: worker-A1
+      STATION_A_REDIS_URL: redis://redis-a:6379/0
+      STATION_B_REDIS_URL: redis://redis-b:6379/0
+    depends_on: [redis-a, redis-b]
+  worker-a2:
+    build: .
+    environment:
+      ROLE: worker
+      STATION: A
+      WORKER_NAME: worker-A2
+      STATION_A_REDIS_URL: redis://redis-a:6379/0
+      STATION_B_REDIS_URL: redis://redis-b:6379/0
+    depends_on: [redis-a, redis-b]
+  worker-b1:
+    build: .
+    environment:
+      ROLE: worker
+      STATION: B
+      WORKER_NAME: worker-B1
+      STATION_A_REDIS_URL: redis://redis-a:6379/0
+      STATION_B_REDIS_URL: redis://redis-b:6379/0
+    depends_on: [redis-a, redis-b]
+  worker-b2:
+    build: .
+    environment:
+      ROLE: worker
+      STATION: B
+      WORKER_NAME: worker-B2
+      STATION_A_REDIS_URL: redis://redis-a:6379/0
+      STATION_B_REDIS_URL: redis://redis-b:6379/0
+    depends_on: [redis-a, redis-b]
+
+  api:
+    build: .
+    environment:
+      ROLE: api
+      API_PORT: "8080"
+      STATION_A_REDIS_URL: redis://redis-a:6379/0
+      STATION_B_REDIS_URL: redis://redis-b:6379/0
+    ports: ["8080:8080"]
+    depends_on: [redis-a, redis-b]

@@ -1,0 +1,1 @@
+2026-12-09 09:48:43,187 INFO handover.producer: producer for station B ready (redis=redis://127.0.0.1:6380/0)
