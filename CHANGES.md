@@ -1,5 +1,8 @@
 ### RQ 3.0.1 (Unreleased)
 
+* Fixed-interval `CronJob` plans now follow a fixed grid of scheduled times anchored at their first delivery; the grid no longer shifts when a delivery runs late. Each delivery is recorded against its scheduled time in a per-plan ledger, so a scheduled time is never delivered twice and runs can be reconciled by plan and time via `get_plan_runs()`.
+* Added live revision of fixed-interval cron plans: `CronScheduler.revise_job()` (in-process) and `revise_running_job()` (through a Redis command channel applied by the running scheduler) update delivery parameters (`args`, `kwargs`, `queue_name`, job options) without a restart, leaving already-delivered jobs and the scheduled-time grid untouched. An optional overdue window backfills undelivered runs with the new parameters while preserving original RQ job IDs for already-delivered times.
+* Added `rq cron show` and `rq cron revise` CLI commands for inspecting a live scheduler's parameters, next scheduled time and per-time job IDs, and for revising a plan with optional catch-up. `rq cron <config>` is now an alias for `rq cron run <config>`.
 * Workers now fall back to `CLIENT LIST` when redis-py cannot parse a `CLIENT INFO` response. Thanks @anish-yen!
 * Execution heartbeats now restore expired execution records, and `Job.delete()` works even when execution records are missing or incomplete. Thanks @swarnakumar!
 * The worker's scheduler now honors the configured `job_class` and `queue_class`. Thanks @ericdelorefice!

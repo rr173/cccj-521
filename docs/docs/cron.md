@@ -291,3 +291,100 @@ Each scheduler has these attributes:
 - `created_at`: `datetime` at which scheduler is created
 - `config_file`: configuration file path (if loaded from file)
 - `last_heartbeat`: `datetime` of last recorded heartbeat
+
+## Revising a Running Plan
+
+Editing the configuration file does not change a scheduler that is already
+running: its live plans are held in memory and only a restart would reload
+them. Fixed-interval plans can instead be revised inside the running
+scheduler process, with no restart and no effect on the other plans or on
+workers pulling jobs.
+
+### Fixed scheduled-time grid
+
+An interval plan's scheduled times form a fixed grid anchored at its first
+delivery: `first_enqueue_time + n * interval`. Revising the plan's
+parameters never moves this grid — the first delivery time and the interval
+keep determining every scheduled time, before and after the revision. Only
+delivery parameters may change:
+
+- `args`, `kwargs` and `queue_name`
+- job options: `job_timeout`, `result_ttl`, `ttl`, `failure_ttl`, `meta`, `webhooks`
+
+The function, plan name, interval and cron expressions define the plan's
+identity and timing, so changing them requires registering a new plan
+rather than revising an existing one. Cron-string plans cannot be revised.
+
+Deliveries confirmed after the revision use the new parameters. Jobs that
+were already enqueued, and their history, are left untouched.
+
+### Catch-up of missed runs
+
+A revision can name an overdue, inclusive time window. Every grid point in
+the window that has not been delivered yet is enqueued immediately using the
+new parameters ("catch-up"). Points in the window that were already
+delivered keep their original RQ job ID, whether that job succeeded, failed
+or its result has expired. Points outside the requested window are never
+backfilled.
+
+Each scheduled time maps to exactly one delivery. Normal scheduling and
+catch-up requests are reconciled through a per-plan delivery ledger, so:
+
+- normal scheduling keeps working while a catch-up runs;
+- if normal scheduling and a catch-up meet the same scheduled time, or the
+  same window is requested twice, that time is still delivered only once;
+- `get_plan_runs()` (and `rq cron show`) let operators reconcile the
+  existing and backfilled RQ job IDs per plan and scheduled time.
+
+### Programmatic API
+
+Revisions are published to the running scheduler over a Redis command
+channel; the scheduler applies them on its main loop and acknowledges the
+result:
+
+```python
+from datetime import datetime, timezone
+from redis import Redis
+from rq.cron import CronScheduler, revise_running_job, get_plan_runs
+
+connection = Redis()
+# Discover the live scheduler name, e.g. with CronScheduler.all(connection)
+scheduler_name = CronScheduler.all(connection)[0].name
+
+# Fix the warehouse argument and backfill two missed, already-due runs
+response = revise_running_job(
+    connection,
+    scheduler_name,
+    job_name='inventory_pull',
+    parameters={'args': ('warehouse-B',), 'queue_name': 'default'},
+    window_start=datetime(2026, 12, 9, 9, 0, tzinfo=timezone.utc),
+    window_end=datetime(2026, 12, 9, 9, 5, tzinfo=timezone.utc),
+)
+# response['result'] maps each scheduled time in the window to its RQ job id,
+# split into 'backfilled' and 'skipped' (already delivered) points.
+
+# Reconcile original and backfilled job IDs per scheduled time
+for run in get_plan_runs('inventory_pull', connection):
+    print(run['scheduled_time'], run['job_id'], run['origin'])  # scheduled | catch_up
+```
+
+Passing a stable `command_id` makes retries idempotent. If no scheduler is
+registered under the name the call raises `SchedulerNotFound`; if the
+scheduler does not acknowledge in time it raises `TimeoutError` without
+having applied anything twice.
+
+### Command Line
+
+```console
+# Inspect the live parameters, next scheduled time and delivered runs
+$ rq cron show <scheduler-name> inventory_pull -u redis://localhost:6379
+
+# Revise parameters and catch up an overdue window
+$ rq cron revise <scheduler-name> inventory_pull \
+    --args '["warehouse-B"]' \
+    --since 2026-12-09T09:00:00.000000Z \
+    --until 2026-12-09T09:05:00.000000Z
+```
+
+The original `rq cron <config_path>` form still starts a scheduler (now an
+alias for `rq cron run <config_path>`).

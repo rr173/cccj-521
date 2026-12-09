@@ -263,8 +263,10 @@ class TestCronJob(RQTestCase):
 
         # Check latest_enqueue_time is set correctly
         self.assertEqual(cron_job.latest_enqueue_time, test_time)
+        # The first delivery anchors the fixed grid of scheduled times
+        self.assertEqual(cron_job.first_enqueue_time, test_time)
 
-        # Check that next_enqueue_time is calculated correctly
+        # Check that next_enqueue_time is calculated on the anchored grid
         next_enqueue_time = test_time + timedelta(seconds=interval)
         self.assertEqual(cron_job.next_enqueue_time, next_enqueue_time)
 
@@ -274,10 +276,12 @@ class TestCronJob(RQTestCase):
 
         # Check latest_enqueue_time is updated
         self.assertEqual(cron_job.latest_enqueue_time, test_time)
+        # The anchor doesn't move: revising/wall-clock drift never shifts the grid
+        self.assertEqual(cron_job.first_enqueue_time, test_time - timedelta(seconds=30))
 
-        # Check that next_enqueue_time is recalculated
-        new_expected_next_run = test_time + timedelta(seconds=interval)
-        self.assertEqual(cron_job.next_enqueue_time, new_expected_next_run)
+        # The next point is still the next grid point after the anchor, not
+        # latest run time + interval
+        self.assertEqual(cron_job.next_enqueue_time, next_enqueue_time)
 
     def test_cron_job_initialization_with_cron_string(self):
         """CronJob correctly initializes with cron string parameters"""

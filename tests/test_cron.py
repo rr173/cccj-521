@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 from redis import Redis
 
-from rq import Queue, cron, utils
+from rq import Queue, cron
 from rq.connections import get_connection_kwargs
 from rq.cron import CronJob, CronScheduler, _job_data_registry
 from rq.cron_scheduler_registry import get_keys, get_registry_key
@@ -91,37 +91,45 @@ class TestCronScheduler(RQTestCase):
 
     def test_enqueue_jobs(self):
         """Test that enqueue_jobs correctly enqueues jobs that are due to run"""
-        scheduler = CronScheduler(connection=self.connection)  # Create instance for test
+        start_time = datetime(2026, 1, 1, 12, 0, 0, tzinfo=timezone.utc)
+        with patch('rq.cron.now', return_value=start_time):
+            scheduler = CronScheduler(connection=self.connection)  # Create instance for test
 
-        # Register jobs with different intervals
-        job1 = scheduler.register(func=say_hello, queue_name=self.queue_name, args=('Job 1',), interval=60)
+            # Register jobs with different intervals. Distinct names give each plan
+            # its own run ledger; plans sharing a name share a ledger by design.
+            job1 = scheduler.register(
+                func=say_hello, queue_name=self.queue_name, args=('Job 1',), interval=60, name='job1'
+            )
 
-        job2 = scheduler.register(func=do_nothing, queue_name=self.queue_name, interval=120)
+            job2 = scheduler.register(func=do_nothing, queue_name=self.queue_name, interval=120, name='job2')
 
-        job3 = scheduler.register(func=say_hello, queue_name=self.queue_name, args=('Job 3',), interval=30)
+            job3 = scheduler.register(
+                func=say_hello, queue_name=self.queue_name, args=('Job 3',), interval=30, name='job3'
+            )
 
-        # Initially, all jobs should run because latest_enqueue_time is not set
-        enqueued_jobs = scheduler.enqueue_jobs()
-        queue = Queue(self.queue_name, connection=self.connection)
-        self.assertEqual(len(enqueued_jobs), 3)
-        self.assertEqual(len(queue.get_jobs()), 3)
+            # Initially, all jobs should run because latest_enqueue_time is not set
+            enqueued_jobs = scheduler.enqueue_jobs()
+            queue = Queue(self.queue_name, connection=self.connection)
+            self.assertEqual(len(enqueued_jobs), 3)
+            self.assertEqual(len(queue.get_jobs()), 3)
 
-        self.assertIsNotNone(job2.latest_enqueue_time)
-        job_2_latest_enqueue_time = job2.latest_enqueue_time
+            self.assertIsNotNone(job2.latest_enqueue_time)
+            job_2_latest_enqueue_time = job2.latest_enqueue_time
+            first_enqueue_time = job1.first_enqueue_time
+            self.assertEqual(first_enqueue_time, start_time)
 
-        queue.empty()
-        # Set job1 and job3 to be due, but not job2
-        now = utils.now()
-        # Manually set the next run times for testing `should_run` logic
-        # Note: latest_enqueue_time is already set from the previous enqueue
-        job1.next_enqueue_time = now - timedelta(seconds=5)
-        job2.next_enqueue_time = now + timedelta(seconds=30)
-        job3.next_enqueue_time = now - timedelta(seconds=10)
+            queue.empty()
 
-        # Execute enqueue_jobs()
-        enqueued_jobs = scheduler.enqueue_jobs()
+        # Advance the clock past job1's (60s) and job3's (30s) next grid points
+        # but not job2's (120s). Interval plans follow the fixed grid anchored at
+        # the first delivery, so due-ness is driven by the clock, not by mutating
+        # next_enqueue_time.
+        later = start_time + timedelta(seconds=61)
+        with patch('rq.cron.now', return_value=later):
+            enqueued_jobs = scheduler.enqueue_jobs()
 
-        # Check that only job1 and job3 were enqueued
+        # Check that only job1 and job3 were enqueued (job3 also catches its
+        # missed t0+30 point, delivering the earliest outstanding point)
         self.assertEqual(len(enqueued_jobs), 2)
         self.assertIn(job1, enqueued_jobs)
         self.assertIn(job3, enqueued_jobs)
@@ -131,20 +139,25 @@ class TestCronScheduler(RQTestCase):
         queue_jobs = Queue(self.queue_name, connection=self.connection).get_jobs()
         self.assertEqual(len(queue_jobs), 2)
 
-        # Check that the run times were updated for the enqueued jobs
-        assert job1.latest_enqueue_time is not None and job_2_latest_enqueue_time is not None
+        # Check that the run times were updated for the enqueued jobs.
+        # The grid stays anchored at the first delivery; the next point is
+        # anchor + n * interval rather than wall-clock last run + interval.
         self.assertTrue(job1.latest_enqueue_time > job_2_latest_enqueue_time)
+        self.assertEqual(job1.first_enqueue_time, first_enqueue_time)
         self.assertIsNotNone(job1.next_enqueue_time)
-        self.assertGreaterEqual(job1.next_enqueue_time, now)
+        self.assertEqual(job1.next_enqueue_time, first_enqueue_time + timedelta(seconds=120))
 
         self.assertIsNotNone(job3.latest_enqueue_time)
         self.assertTrue(job3.latest_enqueue_time > job_2_latest_enqueue_time)
-        self.assertIsNotNone(job3.next_enqueue_time)
-        self.assertGreaterEqual(job3.next_enqueue_time, now)
+        self.assertEqual(job3.first_enqueue_time, first_enqueue_time)
+        # job3 delivered its earliest missed point (t0+30); the next point after
+        # the current wall-clock time follows the fixed grid (t0+90, since t0+60
+        # is also already due and will be delivered on the next pass)
+        self.assertEqual(job3.next_enqueue_time, first_enqueue_time + timedelta(seconds=90))
 
         # job2 should not be updated since it wasn't run
         self.assertEqual(job2.latest_enqueue_time, job_2_latest_enqueue_time)
-        self.assertEqual(job2.next_enqueue_time, now + timedelta(seconds=30))
+        self.assertEqual(job2.next_enqueue_time, first_enqueue_time + timedelta(seconds=120))
 
     @patch('rq.cron.now')
     def test_calculate_sleep_interval(self, mock_now):
